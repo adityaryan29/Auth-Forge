@@ -1,0 +1,32 @@
+# Learning material — large, partially-generated reference tree, kept local only
+learning/
+
+# Internal project context notes — not meant for the repo
+CLAUDE.md
+
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+
+# Go build artifacts
+/authforge
+/bin/
+*.exe
+*.test
+*.out
+
+# Go tooling
+/vendor/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# Scratch/local notes
+*.local.md

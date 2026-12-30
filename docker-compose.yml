@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: authforge
+      POSTGRES_PASSWORD: authforge
+      POSTGRES_DB: authforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - authforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      AUTHFORGE_DATABASE_URL: postgres://authforge:authforge@postgres:5432/authforge?sslmode=disable
+      AUTHFORGE_REDIS_URL: redis://redis:6379/0
+      AUTHFORGE_JWT_SECRET: ${AUTHFORGE_JWT_SECRET:-dev-secret-change-me}
+      AUTHFORGE_PORT: "8080"
+      AUTHFORGE_OAUTH_GOOGLE_CLIENT_ID: ${AUTHFORGE_OAUTH_GOOGLE_CLIENT_ID:-}
+      AUTHFORGE_OAUTH_GOOGLE_CLIENT_SECRET: ${AUTHFORGE_OAUTH_GOOGLE_CLIENT_SECRET:-}
+      AUTHFORGE_OAUTH_GITHUB_CLIENT_ID: ${AUTHFORGE_OAUTH_GITHUB_CLIENT_ID:-}
+      AUTHFORGE_OAUTH_GITHUB_CLIENT_SECRET: ${AUTHFORGE_OAUTH_GITHUB_CLIENT_SECRET:-}
+      AUTHFORGE_OAUTH_REDIRECT_BASE_URL: ${AUTHFORGE_OAUTH_REDIRECT_BASE_URL:-http://localhost:8080}
+      AUTHFORGE_SMTP_HOST: ${AUTHFORGE_SMTP_HOST:-}
+      AUTHFORGE_SMTP_PORT: ${AUTHFORGE_SMTP_PORT:-587}
+      AUTHFORGE_SMTP_USERNAME: ${AUTHFORGE_SMTP_USERNAME:-}
+      AUTHFORGE_SMTP_PASSWORD: ${AUTHFORGE_SMTP_PASSWORD:-}
+      AUTHFORGE_SMTP_FROM: ${AUTHFORGE_SMTP_FROM:-no-reply@authforge.local}
+    ports:
+      - "8080:8080"
+
+volumes:
+  authforge_pgdata:
